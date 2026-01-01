@@ -1,0 +1,43 @@
+[Unit]
+Description=Verdaccio npm Registry Cache
+Documentation=https://verdaccio.org/docs/configuration
+After=network.target
+PartOf=cache.target
+
+[Service]
+Type=simple
+User=verdaccio
+Group=verdaccio
+
+# Load global configuration
+EnvironmentFile=-/etc/devcache/devcache.conf
+
+# Environment
+Environment=VERDACCIO_PROTOCOL=http
+
+# Working directory
+WorkingDirectory=/srv/cache/verdaccio
+
+# Run Verdaccio via npm global install
+ExecStart=/home/verdaccio/.local/share/npm/bin/verdaccio --config /etc/devcache/verdaccio/config.yaml --listen ${VERDACCIO_PROTOCOL}://${DEVCACHE_HOST:-127.0.0.1}:${VERDACCIO_PORT:-4873}
+
+# Restart policy
+Restart=always
+RestartSec=5
+
+# Security hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/srv/cache/verdaccio
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+
+# Resource limits
+LimitNOFILE=65536
+
+[Install]
+WantedBy=cache.target
+WantedBy=multi-user.target

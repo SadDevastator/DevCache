@@ -1,0 +1,44 @@
+[Unit]
+Description=devpi PyPI Cache Server
+Documentation=https://devpi.net/docs/devpi/devpi/stable/+d/index.html
+After=network.target
+PartOf=cache.target
+
+[Service]
+Type=simple
+User=devpi
+Group=devpi
+
+# Load global configuration
+EnvironmentFile=-/etc/devcache/devcache.conf
+
+# Environment (can be overridden via drop-in or devcache.conf)
+Environment=DEVPI_SERVERDIR=/srv/cache/devpi
+Environment=DEVPI_HOST=${DEVCACHE_HOST:-127.0.0.1}
+
+# Working directory
+WorkingDirectory=/srv/cache/devpi
+
+# Run devpi-server via pipx
+ExecStart=/home/devpi/.local/bin/devpi-server --host=${DEVPI_HOST} --port=${DEVPI_PORT:-3141} --serverdir=${DEVPI_SERVERDIR}
+
+# Restart policy
+Restart=always
+RestartSec=5
+
+# Security hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/srv/cache/devpi
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+
+# Resource limits
+LimitNOFILE=65536
+
+[Install]
+WantedBy=cache.target
+WantedBy=multi-user.target

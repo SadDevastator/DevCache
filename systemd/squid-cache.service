@@ -1,0 +1,49 @@
+[Unit]
+Description=Squid HTTP Caching Proxy for DevCache
+Documentation=http://www.squid-cache.org/Doc/
+After=network.target
+PartOf=cache.target
+
+[Service]
+Type=forking
+User=squid
+Group=squid
+
+# Load global configuration
+EnvironmentFile=-/etc/devcache/devcache.conf
+
+# PID file
+PIDFile=/run/squid-cache/squid.pid
+
+# Pre-start: create cache directories if needed
+ExecStartPre=/usr/bin/squid -N -z -f /etc/devcache/squid/squid.conf
+ExecStartPre=/bin/mkdir -p /run/squid-cache
+ExecStartPre=/bin/chown squid:squid /run/squid-cache
+
+# Start Squid with our config
+ExecStart=/usr/bin/squid -f /etc/devcache/squid/squid.conf
+
+# Reload configuration
+ExecReload=/usr/bin/squid -k reconfigure -f /etc/devcache/squid/squid.conf
+
+# Stop gracefully
+ExecStop=/usr/bin/squid -k shutdown -f /etc/devcache/squid/squid.conf
+
+# Restart policy
+Restart=on-failure
+RestartSec=10
+
+# Security hardening
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/srv/cache/squid
+ReadWritePaths=/run/squid-cache
+ReadWritePaths=/var/log/squid
+
+# Timeout settings
+TimeoutStartSec=120
+TimeoutStopSec=120
+
+[Install]
+WantedBy=cache.target
+WantedBy=multi-user.target

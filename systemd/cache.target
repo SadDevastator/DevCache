@@ -1,0 +1,18 @@
+[Unit]
+Description=DevCache - Local Developer Caching Services
+Documentation=https://github.com/yourusername/devcache
+After=network.target
+
+# This target groups all cache services together
+# Starting this target will start all cache services
+# Stopping this target will stop all cache services
+
+Wants=devpi.service
+Wants=verdaccio.service
+Wants=squid-cache.service
+Wants=sccache.service
+# Uncomment if using Docker registry
+# Wants=docker-registry.service
+
+[Install]
+WantedBy=multi-user.target

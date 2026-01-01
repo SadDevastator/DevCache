@@ -1,0 +1,44 @@
+[Unit]
+Description=Docker Registry v2 Pull-Through Cache
+Documentation=https://docs.docker.com/registry/
+After=network.target
+PartOf=cache.target
+
+[Service]
+Type=simple
+User=docker-registry
+Group=docker-registry
+
+# Load global configuration
+EnvironmentFile=-/etc/devcache/devcache.conf
+
+# Environment (uses DEVCACHE_HOST and DOCKER_REGISTRY_PORT from devcache.conf)
+Environment=REGISTRY_HTTP_ADDR=${DEVCACHE_HOST:-127.0.0.1}:${DOCKER_REGISTRY_PORT:-5000}
+Environment=REGISTRY_STORAGE_FILESYSTEM_ROOTDIRECTORY=/srv/cache/docker-registry
+
+# Working directory
+WorkingDirectory=/srv/cache/docker-registry
+
+# Run the registry binary
+ExecStart=/usr/local/bin/registry serve /etc/devcache/docker-registry/config.yml
+
+# Restart policy
+Restart=always
+RestartSec=5
+
+# Security hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/cache/docker-registry
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+
+# Resource limits
+LimitNOFILE=65536
+
+[Install]
+WantedBy=cache.target
+WantedBy=multi-user.target

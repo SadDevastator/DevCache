@@ -1,0 +1,91 @@
+#
+# Docker Registry Configuration for DevCache
+# Pull-through cache for Docker Hub
+#
+# Documentation: https://docs.docker.com/registry/configuration/
+#
+
+version: 0.1
+
+# Logging configuration
+log:
+  level: info
+  formatter: text
+  fields:
+    service: devcache-registry
+  hooks:
+    - type: mail
+      disabled: true
+
+# Storage configuration
+storage:
+  filesystem:
+    rootdirectory: /srv/cache/docker-registry
+    maxthreads: 100
+  # Delete enabled for garbage collection
+  delete:
+    enabled: true
+  # Redirect disabled - serve from cache
+  redirect:
+    disable: true
+  cache:
+    blobdescriptor: inmemory
+  # Maintenance settings
+  maintenance:
+    uploadpurging:
+      enabled: true
+      age: 168h
+      interval: 24h
+      dryrun: false
+
+# HTTP configuration
+http:
+  addr: 127.0.0.1:5000
+  host: http://127.0.0.1:5000
+  # Secret for signing (change this!)
+  secret: devcache-registry-secret-change-me
+  # Relative URLs
+  relativeurls: false
+  # Timeouts
+  draintimeout: 60s
+  # Headers
+  headers:
+    X-Content-Type-Options: [nosniff]
+    X-Frame-Options: [DENY]
+  # Debug endpoint (disable in production)
+  debug:
+    addr: 127.0.0.1:5001
+    prometheus:
+      enabled: true
+      path: /metrics
+
+# Health check
+health:
+  storagedriver:
+    enabled: true
+    interval: 10s
+    threshold: 3
+
+# Pull-through cache proxy configuration
+proxy:
+  remoteurl: https://registry-1.docker.io
+  # Username and password for Docker Hub (optional, for higher rate limits)
+  # username: your-docker-hub-username
+  # password: your-docker-hub-password-or-token
+  ttl: 168h
+
+# Compatibility settings
+compatibility:
+  schema1:
+    signingkeyfile: /etc/devcache/docker-registry/signing-key.pem
+
+# Validation settings
+validation:
+  disabled: false
+  manifests:
+    urls:
+      allow:
+        - ^https?://([^/]+\.)?docker\.io/
+        - ^https?://([^/]+\.)?docker\.com/
+        - ^https?://([^/]+\.)?githubusercontent\.com/
+        - ^https?://([^/]+\.)?ghcr\.io/

@@ -1,0 +1,45 @@
+[Unit]
+Description=sccache Distributed Compiler Cache Server
+Documentation=https://github.com/mozilla/sccache
+After=network.target
+PartOf=cache.target
+
+[Service]
+Type=simple
+User=sccache
+Group=sccache
+
+# Load global configuration
+EnvironmentFile=-/etc/devcache/devcache.conf
+
+# Environment (uses SCCACHE_CACHE_DIR and SCCACHE_CACHE_SIZE from devcache.conf)
+Environment=SCCACHE_DIR=${SCCACHE_CACHE_DIR:-/srv/cache/sccache}
+Environment=SCCACHE_IDLE_TIMEOUT=0
+Environment=SCCACHE_LOG=info
+
+# Working directory
+WorkingDirectory=/srv/cache/sccache
+
+# Start sccache server
+ExecStart=/usr/bin/sccache --start-server
+
+# Stop server
+ExecStop=/usr/bin/sccache --stop-server
+
+# Restart policy
+Restart=always
+RestartSec=5
+
+# Security hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/cache/sccache
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+
+[Install]
+WantedBy=cache.target
+WantedBy=multi-user.target

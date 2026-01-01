@@ -1,0 +1,89 @@
+#
+# Verdaccio Configuration for DevCache
+# https://verdaccio.org/docs/configuration
+#
+
+# Storage location for packages
+storage: /srv/cache/verdaccio/storage
+
+# Plugin directory (optional)
+plugins: /srv/cache/verdaccio/plugins
+
+# Web UI configuration
+web:
+  title: DevCache - npm Registry
+  # Disable gravatar for privacy
+  gravatar: false
+  # Sort packages by name
+  sort_packages: asc
+  # Dark mode
+  darkMode: true
+
+# Authentication
+auth:
+  htpasswd:
+    file: /srv/cache/verdaccio/htpasswd
+    # Allow unlimited users (set to -1 to disable registration)
+    max_users: 1000
+
+# Uplinks - upstream registries
+uplinks:
+  npmjs:
+    url: https://registry.npmjs.org/
+    timeout: 30s
+    maxage: 2m
+    fail_timeout: 5m
+    max_fails: 3
+    cache: true
+    # Agent options for better performance
+    agent_options:
+      keepAlive: true
+      maxSockets: 40
+      maxFreeSockets: 10
+
+# Package access rules
+packages:
+  # Scoped packages
+  '@*/*':
+    # Allow all users to access
+    access: $all
+    # Allow authenticated users to publish
+    publish: $authenticated
+    # Proxy to npmjs if not found locally
+    proxy: npmjs
+
+  # All other packages
+  '**':
+    access: $all
+    publish: $authenticated
+    proxy: npmjs
+
+# Server configuration
+server:
+  keepAliveTimeout: 60
+
+# Middleware configuration
+middlewares:
+  audit:
+    enabled: true
+
+# Logging
+logs:
+  - { type: stdout, format: pretty, level: http }
+
+# Experiments (optional features)
+experiments:
+  # Enable token generation
+  token: true
+
+# Listen configuration (overridden by systemd)
+listen:
+  - 127.0.0.1:4873
+
+# Max body size for package uploads (100MB)
+max_body_size: 100mb
+
+# Rate limiting
+rate_limit:
+  window_ms: 60000
+  max: 1000
